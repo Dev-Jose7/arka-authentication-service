@@ -1,0 +1,17 @@
+package com.jnet.identity_access.util;
+
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import java.net.URI;
+import java.util.UUID;
+
+public class WebUtil {
+
+    public static URI buildLocation(String basePath, UUID id) {
+        return ServletUriComponentsBuilder
+                .fromCurrentContextPath()
+                .path(basePath + "/{id}")
+                .buildAndExpand(id)
+                .toUri();
+    }
+}
