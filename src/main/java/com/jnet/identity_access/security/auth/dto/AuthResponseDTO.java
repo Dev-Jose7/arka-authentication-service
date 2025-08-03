@@ -8,5 +8,6 @@ import lombok.ToString;
 @Getter
 @ToString
 public class AuthResponseDTO {
-    private String message;
+    private String accessToken;
+    private String refreshToken;
 }

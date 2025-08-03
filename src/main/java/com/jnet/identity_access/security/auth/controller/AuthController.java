@@ -4,6 +4,7 @@ import com.jnet.identity_access.dto.request.UserRequestDTO;
 import com.jnet.identity_access.dto.response.UserResponseDTO;
 import com.jnet.identity_access.security.auth.dto.AuthRequestDTO;
 import com.jnet.identity_access.security.auth.dto.AuthResponseDTO;
+import com.jnet.identity_access.security.auth.dto.RefreshRequestDTO;
 import com.jnet.identity_access.security.auth.service.IAuthService;
 import com.jnet.identity_access.service.IUserService;
 import com.jnet.identity_access.util.WebUtil;
@@ -11,6 +12,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +30,7 @@ public class AuthController {
     private final IAuthService authService;
     private final IUserService userService;
 
-    @Operation(summary = "Login", description = "Authenticates a user and returns a response message.")
+    @Operation(summary = "Login", description = "Authenticates a user and returns access and refresh tokens.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Authentication successful"),
             @ApiResponse(responseCode = "400", description = "Invalid request body"),
@@ -41,7 +43,7 @@ public class AuthController {
         return ResponseEntity.ok(authService.authentication(request));
     }
 
-    @Operation(summary = "Register", description = "Registers a new user in the system.")
+    @Operation(summary = "Register", description = "Registers a new user and returns their details.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "User created successfully"),
             @ApiResponse(responseCode = "400", description = "Invalid request body")
@@ -53,5 +55,33 @@ public class AuthController {
         UserResponseDTO response = userService.createUser(request);
         URI location = WebUtil.buildLocation("/users", response.getId());
         return ResponseEntity.created(location).body(response);
+    }
+
+    @Operation(summary = "Refresh", description = "Get new tokens when the access token is about to expire.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Tokens generated successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid request body"),
+            @ApiResponse(responseCode = "401", description = "Authentication failed")
+    })
+    @PostMapping("/refresh")
+    public ResponseEntity<AuthResponseDTO> refresh(
+            @Parameter(description = "Refresh token value", required = true)
+            @Valid @RequestBody RefreshRequestDTO request) {
+        return ResponseEntity.ok(authService.refreshToken(request));
+    }
+
+    @Operation(summary = "Logout", description = "Revokes both the access and refresh tokens to securely log out.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Tokens revoked successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid request body"),
+            @ApiResponse(responseCode = "401", description = "Authentication failed")
+    })
+    @SecurityRequirement(name = "bearerAuth")
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(
+            @Parameter(description = "Refresh token value, access token in authorization of the header request")
+            @Valid @RequestBody RefreshRequestDTO request) {
+        authService.logout(request);
+        return ResponseEntity.noContent().build();
     }
 }

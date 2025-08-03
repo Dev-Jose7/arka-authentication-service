@@ -1,5 +1,6 @@
 package com.jnet.identity_access.exception.handler;
 
+import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.jnet.identity_access.dto.error.ErrorResponseDTO;
 import com.jnet.identity_access.exception.InvalidTypeException;
 import com.jnet.identity_access.exception.PasswordSameAsCurrentException;
@@ -8,6 +9,9 @@ import com.jnet.identity_access.exception.ResourceNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
@@ -40,8 +44,33 @@ public class GlobalExceptionHandler {
         return createErrorResponse(ex, HttpStatus.CONFLICT, request.getRequestURI());
     }
 
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<ErrorResponseDTO> handleBadCredentials(BadCredentialsException ex,
+                                                                 HttpServletRequest request) {
+        return createErrorResponse(ex, HttpStatus.UNAUTHORIZED, request.getRequestURI());
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ErrorResponseDTO> handleAuthenticationException(AuthenticationException ex,
+                                                                          HttpServletRequest request) {
+        return createErrorResponse(ex, HttpStatus.UNAUTHORIZED, request.getRequestURI());
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponseDTO> handleAccessDeniedException(AccessDeniedException ex,
+                                                                        HttpServletRequest request) {
+        return createErrorResponse(ex, HttpStatus.FORBIDDEN, request.getRequestURI());
+    }
+
+    @ExceptionHandler(JWTVerificationException.class)
+    public ResponseEntity<ErrorResponseDTO> handleJwtVerification(JWTVerificationException ex,
+                                                                  HttpServletRequest request) {
+        return createErrorResponse(ex, HttpStatus.UNAUTHORIZED, request.getRequestURI());
+    }
+
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponseDTO> handleGlobalException(Exception ex, HttpServletRequest request) {
+    public ResponseEntity<ErrorResponseDTO> handleGlobalException(Exception ex,
+                                                                  HttpServletRequest request) {
         return createErrorResponse(ex, HttpStatus.INTERNAL_SERVER_ERROR, request.getRequestURI());
     }
 

@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,7 @@ import java.util.UUID;
 @RequestMapping("/tokens")
 @RequiredArgsConstructor
 @Tag(name = "Token Controller", description = "Endpoints for managing authentication tokens")
+@SecurityRequirement(name = "bearerAuth")
 public class TokenController {
 
     private final ITokenService tokenService;
