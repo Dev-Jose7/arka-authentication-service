@@ -4,7 +4,9 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [0.1.0] - 2025-08-05
+> **Note:** This project is a continuation and refactor of the original **Jnet IAM** service (`com.jnet.identity_access`), created by the same author of this current project, starting from version 0.1.0. It inherits core functionalities and has been adapted and enhanced under the Arka brand </br> Origin repository: https://github.com/Dev-Jose7/identity-access-service.
+
+## [0.1.1] - 2025-08-05
 
 ### Added
 - `User`, `Role`, `Permission`, and `Token` entities for authentication and authorization.
@@ -19,5 +21,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Unit and integration test setup.
 
 ### Notes
-- This is an initial development release aimed at covering core IAM functionalities.
+- This is the first release under the Arka brand, continuing from Jnet IAM version 0.1.0.
 - The project is under active development.
