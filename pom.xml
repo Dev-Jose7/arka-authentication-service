@@ -8,11 +8,11 @@
 		<version>3.5.3</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.jnet</groupId>
-	<artifactId>identity-access</artifactId>
+	<groupId>com.arka</groupId>
+	<artifactId>authentication-service</artifactId>
 	<version>0.1.0</version>
-	<name>identity-access</name>
-	<description>Identity and Access Management (IAM) app designed for microservices architecture, providing reusable user authentication, authorization, and account management features, built with Spring Boot and Spring Security.</description>
+	<name>authentication-service</name>
+	<description>Inventory microservice for Arka's hardware distribution platform.</description>
 	<url/>
 	<licenses>
 		<license/>

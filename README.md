@@ -1,4 +1,3 @@
-# identity-access-service
 # Jnet IAM — Identity and Access Management Microservice
 
 Welcome to **Jnet IAM**, a lightweight, reusable microservice designed to handle user authentication and authorization for modern distributed applications.
