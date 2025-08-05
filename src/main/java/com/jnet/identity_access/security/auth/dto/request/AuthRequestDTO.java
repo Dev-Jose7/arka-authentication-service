@@ -1,4 +1,4 @@
-package com.jnet.identity_access.security.auth.dto;
+package com.jnet.identity_access.security.auth.dto.request;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

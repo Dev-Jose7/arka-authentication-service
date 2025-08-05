@@ -7,6 +7,8 @@ import com.jnet.identity_access.exception.PasswordSameAsCurrentException;
 import com.jnet.identity_access.exception.ResourceAlreadyExistsException;
 import com.jnet.identity_access.exception.ResourceNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import java.time.LocalDateTime;
 
 @ControllerAdvice
+@Order(Ordered.LOWEST_PRECEDENCE)
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(ResourceNotFoundException.class)
@@ -34,7 +37,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(InvalidTypeException.class)
     public ResponseEntity<ErrorResponseDTO> invalidTypeHandler(InvalidTypeException ex,
-                                                                 HttpServletRequest request){
+                                                               HttpServletRequest request){
         return createErrorResponse(ex, HttpStatus.BAD_REQUEST, request.getRequestURI());
     }
 

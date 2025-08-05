@@ -5,6 +5,7 @@ import com.jnet.identity_access.model.Token;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -25,6 +26,7 @@ public interface TokenRepository extends JpaRepository<Token, UUID> {
     List<Token> findAllByUsed(boolean used);
     List<Token> findAllByUserIdAndExpiredFalseAndRevokedFalse(UUID userId);
     void deleteAllByUserId(UUID userId);
+    boolean existsByUserIdAndTypeAndUsedIsFalseAndExpiresAtAfter(UUID userId, TokenType type, LocalDateTime now);
 
     // To get records by column that contains a value equal to or similar to the one provided.
     List<Token> findAllByValueContaining(String value);

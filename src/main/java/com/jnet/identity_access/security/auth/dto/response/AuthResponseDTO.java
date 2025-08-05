@@ -1,4 +1,4 @@
-package com.jnet.identity_access.security.auth.dto;
+package com.jnet.identity_access.security.auth.dto.response;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

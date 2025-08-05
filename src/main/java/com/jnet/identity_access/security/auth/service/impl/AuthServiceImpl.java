@@ -7,10 +7,11 @@ import com.jnet.identity_access.model.Token;
 import com.jnet.identity_access.model.User;
 import com.jnet.identity_access.repository.TokenRepository;
 import com.jnet.identity_access.repository.UserRepository;
-import com.jnet.identity_access.security.auth.dto.AuthRequestDTO;
-import com.jnet.identity_access.security.auth.dto.AuthResponseDTO;
-import com.jnet.identity_access.security.auth.dto.RefreshRequestDTO;
+import com.jnet.identity_access.security.auth.dto.request.AuthRequestDTO;
+import com.jnet.identity_access.security.auth.dto.response.AuthResponseDTO;
+import com.jnet.identity_access.security.auth.dto.request.RefreshRequestDTO;
 import com.jnet.identity_access.security.auth.service.IAuthService;
+import com.jnet.identity_access.security.exception.EmailNotVerifiedException;
 import com.jnet.identity_access.security.jwt.JwtAuthenticationToken;
 import com.jnet.identity_access.security.jwt.JwtService;
 import com.jnet.identity_access.security.user.UserDetailsImpl;
@@ -49,6 +50,13 @@ public class AuthServiceImpl implements IAuthService {
                             request.getPassword()
                     )
             );
+
+            UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+            User user = userDetailsService.getUserByEmail(userDetails.getEmail());
+
+            if (!user.isEmailVerified()) {
+                throw new EmailNotVerifiedException("Email address not verified");
+            }
 
             SecurityContextHolder.getContext().setAuthentication(authentication);
             updateLoginTimestamps((UserDetailsImpl) authentication.getPrincipal());

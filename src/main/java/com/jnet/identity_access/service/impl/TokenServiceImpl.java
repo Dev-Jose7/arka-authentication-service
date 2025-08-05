@@ -1,20 +1,17 @@
 package com.jnet.identity_access.service.impl;
 
-import com.jnet.identity_access.dto.request.TokenRequestDTO;
-import com.jnet.identity_access.dto.request.TokenUpdateRequestDTO;
 import com.jnet.identity_access.dto.response.TokenResponseDTO;
 import com.jnet.identity_access.dto.response.UserResponseDTO;
 import com.jnet.identity_access.enums.TokenType;
-import com.jnet.identity_access.exception.ResourceAlreadyExistsException;
 import com.jnet.identity_access.exception.ResourceNotFoundException;
 import com.jnet.identity_access.model.Token;
 import com.jnet.identity_access.model.User;
 import com.jnet.identity_access.repository.TokenRepository;
-import com.jnet.identity_access.repository.UserRepository;
 import com.jnet.identity_access.service.ITokenService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -23,12 +20,19 @@ import java.util.stream.Collectors;
 public class TokenServiceImpl implements ITokenService {
 
     private final TokenRepository tokenRepository;
-    private final UserRepository userRepository;
 
     @Override
-    public TokenResponseDTO createToken(TokenRequestDTO request) {
-        Token token = tokenRepository.save(createEntity(request));
-        return createResponse(token);
+    public Token createToken(String tokenValue, User user, TokenType type, LocalDateTime expiration){
+        Token token = new Token();
+        token.setValue(tokenValue);
+        token.setUser(user);
+        token.setType(type);
+        token.setExpired(false);
+        token.setRevoked(false);
+        token.setUsed(false);
+        token.setExpiresAt(expiration);
+
+        return tokenRepository.save(token);
     }
 
     @Override
@@ -39,6 +43,12 @@ public class TokenServiceImpl implements ITokenService {
     @Override
     public TokenResponseDTO getTokenById(UUID id) {
         return createResponse(getTokenByIdOrException(id));
+    }
+
+    @Override
+    public Token getTokenByValue(String value) {
+        return tokenRepository.findByValue(value)
+                .orElseThrow(() -> new ResourceNotFoundException("Token not found by value: " + value));
     }
 
     @Override
@@ -77,14 +87,16 @@ public class TokenServiceImpl implements ITokenService {
     }
 
     @Override
-    public TokenResponseDTO updateToken(UUID id, TokenUpdateRequestDTO request) {
-        Token token = tokenRepository.save(updateEntity(id, request));
-        return createResponse(token);
+    public Token updateToken(Token token, boolean expired, boolean revoked,  boolean used){
+        token.setExpired(expired);
+        token.setRevoked(revoked);
+        token.setUsed(used);
+
+        return tokenRepository.save(token);
     }
 
     @Override
-    public void deleteToken(UUID id) {
-        Token token = getTokenByIdOrException(id);
+    public void deleteToken(Token token) {
         tokenRepository.delete(token);
     }
 
@@ -93,55 +105,19 @@ public class TokenServiceImpl implements ITokenService {
         tokenRepository.deleteAllByUserId(userId);
     }
 
+    @Override
+    public boolean existsTokenVerifyEmail(UUID userId) {
+        return tokenRepository.existsByUserIdAndTypeAndUsedIsFalseAndExpiresAtAfter(
+                userId,
+                TokenType.VERIFICATION_EMAIL,
+                LocalDateTime.now());
+    }
+
     // Auxiliary Methods
 
     private Token getTokenByIdOrException(UUID id) {
         return tokenRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Token not found."));
-    }
-
-    private User getUserByIdOrException(UUID id) {
-        return userRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
-    }
-
-    private void validateUniqueToken(String value, UUID id) {
-        boolean exists = id == null
-                ? tokenRepository.existsByValue(value)
-                : tokenRepository.existsByValueAndIdNot(value, id);
-
-        if (exists) throw new ResourceAlreadyExistsException("Token already exists.");
-    }
-
-    private Token createEntity(TokenRequestDTO request) {
-        validateUniqueToken(request.getValue(), null);
-
-        Token newToken = new Token();
-        newToken.setValue(request.getValue());
-        newToken.setUser(getUserByIdOrException(request.getUserId()));
-        newToken.setType(request.getType());
-        newToken.setExpired(false);
-        newToken.setRevoked(false);
-        newToken.setUsed(false);
-        newToken.setExpiresAt(request.getExpiresAt());
-        return newToken;
-    }
-
-    private Token updateEntity(UUID id, TokenUpdateRequestDTO request) {
-        Token oldToken = getTokenByIdOrException(id);
-
-        if (request.getValue() != null) validateUniqueToken(request.getValue(), id);
-
-        Token updatedToken = new Token();
-        updatedToken.setId(oldToken.getId());
-        updatedToken.setUser(oldToken.getUser());
-        updatedToken.setType(request.getType() == null ? oldToken.getType() : request.getType());
-        updatedToken.setValue(request.getValue() == null ? oldToken.getValue() : request.getValue());
-        updatedToken.setExpired(request.getExpired() == null ? oldToken.isExpired() : request.getExpired());
-        updatedToken.setRevoked(request.getRevoked() == null ? oldToken.isRevoked() : request.getRevoked());
-        updatedToken.setUsed(request.getUsed() == null ? oldToken.isUsed() : request.getUsed());
-        updatedToken.setExpiresAt(request.getExpiresAt() == null ? oldToken.getExpiresAt() : request.getExpiresAt());
-        return updatedToken;
     }
 
     private TokenResponseDTO createResponse(Token token) {

@@ -1,7 +1,6 @@
 package com.jnet.identity_access.security.core;
 
 import com.jnet.identity_access.security.jwt.JwtAuthenticationProvider;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -32,4 +31,5 @@ public class AuthenticationManagerConfig {
         );
     }
 }
+
 

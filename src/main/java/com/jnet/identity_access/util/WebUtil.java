@@ -14,4 +14,11 @@ public class WebUtil {
                 .buildAndExpand(id)
                 .toUri();
     }
+
+    public static String getDomainUrl(){
+        return ServletUriComponentsBuilder
+                .fromCurrentContextPath()
+                .scheme("https")
+                .toUriString();
+    }
 }

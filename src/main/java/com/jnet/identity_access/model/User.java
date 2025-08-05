@@ -48,8 +48,11 @@ public class User {
             inverseJoinColumns = @JoinColumn(name = "role_id"))
     private Set<Role> roles = new HashSet<>();
 
+    @Column(name = "email_verified", nullable = false)
+    private boolean emailVerified = false;
+
     @Column(name = "enabled", nullable = false)
-    private boolean enabled = false;
+    private boolean enabled = true;
 
     @Column(name = "account_non_expired", nullable = false)
     private boolean accountNonExpired = true;

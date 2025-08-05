@@ -31,18 +31,6 @@ public class TokenController {
 
     private final ITokenService tokenService;
 
-    @Operation(summary = "Create a new token", description = "Generates and stores a new token")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Token created successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request data")
-    })
-    @PostMapping
-    public ResponseEntity<TokenResponseDTO> createToken(@Valid @RequestBody TokenRequestDTO request) {
-        TokenResponseDTO response = tokenService.createToken(request);
-        URI location = WebUtil.buildLocation("/tokens", response.getId());
-        return ResponseEntity.created(location).body(response);
-    }
-
     @Operation(summary = "Get all tokens", description = "Returns a list of all tokens")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Tokens found"),
@@ -111,42 +99,5 @@ public class TokenController {
     public ResponseEntity<List<TokenResponseDTO>> getTokensByUsed(
             @Parameter(description = "True to find used tokens") @RequestParam boolean used) {
         return ResponseUtil.respondList(tokenService.getTokensByUsed(used));
-    }
-
-    @Operation(summary = "Update a token", description = "Updates a token's values given its ID")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Token updated"),
-            @ApiResponse(responseCode = "400", description = "Invalid data"),
-            @ApiResponse(responseCode = "404", description = "Token not found")
-    })
-    @PutMapping("/{id}")
-    public ResponseEntity<TokenResponseDTO> updateToken(
-            @Parameter(description = "UUID of the token to update") @PathVariable UUID id,
-            @Valid @RequestBody TokenUpdateRequestDTO request) {
-        return ResponseEntity.ok(tokenService.updateToken(id, request));
-    }
-
-    @Operation(summary = "Delete token by ID", description = "Deletes a specific token by UUID")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Token deleted"),
-            @ApiResponse(responseCode = "404", description = "Token not found")
-    })
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteToken(
-            @Parameter(description = "UUID of the token to delete") @PathVariable UUID id) {
-        tokenService.deleteToken(id);
-        return ResponseEntity.noContent().build();
-    }
-
-    @Operation(summary = "Delete all tokens by user ID", description = "Deletes all tokens issued to a user")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Tokens deleted"),
-            @ApiResponse(responseCode = "404", description = "User not found or no tokens")
-    })
-    @DeleteMapping("/user/{userId}")
-    public ResponseEntity<Void> deleteTokensByUserId(
-            @Parameter(description = "UUID of the user") @PathVariable UUID userId) {
-        tokenService.deleteTokensByUserId(userId);
-        return ResponseEntity.noContent().build();
     }
 }

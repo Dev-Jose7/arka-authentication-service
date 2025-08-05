@@ -1,6 +1,7 @@
 package com.jnet.identity_access.security.config;
 
 import com.jnet.identity_access.security.jwt.JwtAuthenticationFilter;
+import com.jnet.identity_access.security.ratelimiter.filter.IpRateLimiterFilter;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -19,6 +20,7 @@ public class SecurityConfig {
 
     private final AuthenticationManager authenticationManager;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final IpRateLimiterFilter ipRateLimiterFilter;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception{
@@ -40,6 +42,7 @@ public class SecurityConfig {
                         )
                 )
                 .authenticationManager(authenticationManager)
+                .addFilterBefore(ipRateLimiterFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }

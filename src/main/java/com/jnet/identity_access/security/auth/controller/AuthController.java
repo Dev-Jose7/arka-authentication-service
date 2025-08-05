@@ -2,9 +2,9 @@ package com.jnet.identity_access.security.auth.controller;
 
 import com.jnet.identity_access.dto.request.UserRequestDTO;
 import com.jnet.identity_access.dto.response.UserResponseDTO;
-import com.jnet.identity_access.security.auth.dto.AuthRequestDTO;
-import com.jnet.identity_access.security.auth.dto.AuthResponseDTO;
-import com.jnet.identity_access.security.auth.dto.RefreshRequestDTO;
+import com.jnet.identity_access.security.auth.dto.request.AuthRequestDTO;
+import com.jnet.identity_access.security.auth.dto.response.AuthResponseDTO;
+import com.jnet.identity_access.security.auth.dto.request.RefreshRequestDTO;
 import com.jnet.identity_access.security.auth.service.IAuthService;
 import com.jnet.identity_access.service.IUserService;
 import com.jnet.identity_access.util.WebUtil;

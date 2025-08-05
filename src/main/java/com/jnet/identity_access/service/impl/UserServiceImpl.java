@@ -4,17 +4,20 @@ import com.jnet.identity_access.dto.request.UserRequestDTO;
 import com.jnet.identity_access.dto.request.UserUpdateRequestDTO;
 import com.jnet.identity_access.dto.response.UserResponseDTO;
 import com.jnet.identity_access.enums.RoleType;
-import com.jnet.identity_access.enums.TokenType;
 import com.jnet.identity_access.exception.PasswordSameAsCurrentException;
 import com.jnet.identity_access.exception.ResourceAlreadyExistsException;
 import com.jnet.identity_access.exception.ResourceNotFoundException;
 import com.jnet.identity_access.model.Role;
+import com.jnet.identity_access.model.Token;
 import com.jnet.identity_access.model.User;
 import com.jnet.identity_access.repository.RoleRepository;
+import com.jnet.identity_access.repository.TokenRepository;
 import com.jnet.identity_access.repository.UserRepository;
+import com.jnet.identity_access.security.auth.dto.request.EmailRecipientRequestDTO;
+import com.jnet.identity_access.security.auth.service.IEmailVerificationService;
 import com.jnet.identity_access.service.IUserService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -25,11 +28,14 @@ public class UserServiceImpl implements IUserService {
 
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
-    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    private final TokenRepository tokenRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final IEmailVerificationService emailVerificationService;
 
     @Override
     public UserResponseDTO createUser(UserRequestDTO request) {
         User user = userRepository.save(createEntity(request));
+        emailVerificationService.sendEmailVerificationToken(toEmailRecipientDto(user.getEmail()));
         return createResponse(user);
     }
 
@@ -60,13 +66,46 @@ public class UserServiceImpl implements IUserService {
 
     @Override
     public UserResponseDTO updateUser(UUID id, UserUpdateRequestDTO request) {
-        User updatedUser = updateEntity(request, id);
-        return createResponse(userRepository.save(updatedUser));
+        User oldUser = getUserByIdOrException(id);
+        boolean emailChanged = checkEmailChanged(request.getEmail(), oldUser.getEmail());
+        User updatedUser = userRepository.save(updateEntity(request, id));
+        if (emailChanged) {
+            invalidateTokensByUser(id);
+            emailVerificationService.sendEmailVerificationToken(toEmailRecipientDto(updatedUser.getEmail()));
+        }
+        return createResponse(updatedUser);
     }
 
     @Override
     public void deleteUser(UUID id) {
         userRepository.delete(getUserByIdOrException(id));
+    }
+
+    @Override
+    public User getUserByEmail(String email) {
+        return userRepository.findByEmailIgnoreCase(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found by email: " + email));
+    }
+
+    @Override
+    public User updateEmailState(User user, Boolean emailVerified) {
+        user.setEmailVerified(emailVerified == null ? user.isEmailVerified() : emailVerified);
+        return userRepository.save(user);
+    }
+
+    @Override
+    public User updateFlagsUser(User user,
+                                Boolean enabled,
+                                Boolean accountNonExpired,
+                                Boolean accountNonLocked,
+                                Boolean credentialsNonExpired) {
+
+        user.setEnabled(enabled == null ? user.isEnabled() : enabled);
+        user.setAccountNonExpired(accountNonExpired == null ? user.isAccountNonExpired() : accountNonExpired);
+        user.setAccountNonLocked(accountNonLocked == null ? user.isAccountNonLocked() : accountNonLocked);
+        user.setCredentialsNonExpired(credentialsNonExpired == null ? user.isCredentialsNonExpired() : credentialsNonExpired);
+
+        return userRepository.save(user);
     }
 
     // Auxiliary methods
@@ -87,6 +126,10 @@ public class UserServiceImpl implements IUserService {
                 : getUserByIdOrException(id).getRoles();
     }
 
+    private boolean checkEmailChanged(String requestEmail, String userEmail){
+        return requestEmail != null && !requestEmail.equalsIgnoreCase(userEmail);
+    }
+
     private void validateUniqueEmail(String email, UUID id){
         boolean exists = id == null
                 ? userRepository.existsByEmailIgnoreCase(email)
@@ -103,6 +146,18 @@ public class UserServiceImpl implements IUserService {
         return passwordEncoder.encode(rawPassword);
     }
 
+    public void invalidateTokensByUser(UUID id){
+        List<Token> tokens = tokenRepository.findAllByUserIdAndExpiredFalseAndRevokedFalse(id);
+
+        if (!tokens.isEmpty()){
+            for (Token token : tokens) {
+                token.setRevoked(true);
+                token.setExpired(true);
+            }
+            tokenRepository.saveAll(tokens);
+        }
+    }
+
     private User createEntity(UserRequestDTO request){
         validateUniqueEmail(request.getEmail(), null);
 
@@ -112,16 +167,20 @@ public class UserServiceImpl implements IUserService {
         newUser.setEmail(request.getEmail());
         newUser.setPassword(passwordEncoder.encode(request.getPassword()));
         newUser.setRoles(getRolesForUser(null));
-        newUser.setEnabled(false);
+        newUser.setEmailVerified(false);
+        newUser.setEnabled(true);
         newUser.setAccountNonExpired(true);
         newUser.setAccountNonLocked(true);
         newUser.setCredentialsNonExpired(true);
+
         return newUser;
     }
 
     private User updateEntity(UserUpdateRequestDTO request, UUID id){
         User oldUser = getUserByIdOrException(id);
-        if(request.getEmail() != null) validateUniqueEmail(request.getEmail(), id);
+
+        boolean emailChanged = checkEmailChanged(request.getEmail(), oldUser.getEmail());
+        if (emailChanged) validateUniqueEmail(request.getEmail(), id);
 
         User updatedUser = new User();
         updatedUser.setId(oldUser.getId());
@@ -134,6 +193,7 @@ public class UserServiceImpl implements IUserService {
         updatedUser.setAccountNonExpired(oldUser.isAccountNonExpired());
         updatedUser.setAccountNonLocked(oldUser.isAccountNonLocked());
         updatedUser.setCredentialsNonExpired(oldUser.isCredentialsNonExpired());
+
         return updatedUser;
     }
 
@@ -145,6 +205,12 @@ public class UserServiceImpl implements IUserService {
                 user.getEmail(),
                 user.getPreviousLogin()
         );
+    }
+
+    private EmailRecipientRequestDTO toEmailRecipientDto(String email) {
+        EmailRecipientRequestDTO dto = new EmailRecipientRequestDTO();
+        dto.setEmailRecipient(email);
+        return dto;
     }
 
     private List<UserResponseDTO> createResponseList(List<User> users){

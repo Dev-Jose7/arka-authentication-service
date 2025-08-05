@@ -44,7 +44,7 @@ public class JwtAuthenticationProvider implements AuthenticationProvider {
         Token tokenEntity = validateTokenEntity(token, tokenDecoded);
 
         String email = extractEmail(tokenDecoded);
-        UserDetailsImpl userDetails = loadUserDetails(email);
+        UserDetailsImpl userDetails = loadUserDetails(email, tokenEntity);
 
         Collection<? extends GrantedAuthority> authorities = extractAuthorities(tokenDecoded, tokenEntity, userDetails);
 
@@ -144,11 +144,13 @@ public class JwtAuthenticationProvider implements AuthenticationProvider {
                 .toList();
     }
 
-    private UserDetailsImpl loadUserDetails(String email) {
+    private UserDetailsImpl loadUserDetails(String email, Token token) {
         try {
             log.debug("Loading user details for email: {}", email);
             return (UserDetailsImpl) userDetailsService.loadUserByUsername(email);
         } catch (UsernameNotFoundException ex) {
+            token.setExpired(true);
+            tokenRepository.save(token);
             log.warn("User not found with email: {}", email);
             throw ex;
         }
