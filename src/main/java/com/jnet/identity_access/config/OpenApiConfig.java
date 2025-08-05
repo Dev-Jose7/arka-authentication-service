@@ -23,7 +23,7 @@ public class OpenApiConfig {
         return new OpenAPI()
                 .info(new Info()
                         .title("JNet Identity Access API")
-                        .version("0.1.0-SNAPSHOT")
+                        .version("0.1.0")
                         .description("API documentation for JWT authentication and authorization"))
                 .addSecurityItem(new SecurityRequirement().addList("bearerAuth"))
                 .components(new io.swagger.v3.oas.models.Components()
