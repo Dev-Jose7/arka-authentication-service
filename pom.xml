@@ -10,9 +10,9 @@
 	</parent>
 	<groupId>com.jnet</groupId>
 	<artifactId>identity-access</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>0.1.0</version>
 	<name>identity-access</name>
-	<description>Identity and Access Management (IAM) module designed for microservices architecture, providing reusable user authentication, authorization, and account management features, built with Spring Boot and Spring Security.</description>
+	<description>Identity and Access Management (IAM) app designed for microservices architecture, providing reusable user authentication, authorization, and account management features, built with Spring Boot and Spring Security.</description>
 	<url/>
 	<licenses>
 		<license/>
@@ -56,6 +56,16 @@
 			<version>4.4.0</version>
 		</dependency>
 
+		<dependency>
+			<groupId>com.github.ben-manes.caffeine</groupId>
+			<artifactId>caffeine</artifactId>
+			<version>3.2.2</version>
+		</dependency>
+		<dependency>
+			<groupId>com.bucket4j</groupId>
+			<artifactId>bucket4j_jdk17-core</artifactId>
+			<version>8.14.0</version>
+		</dependency>
 		<dependency>
 			<groupId>org.springdoc</groupId>
 			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
