@@ -1,5 +1,6 @@
 package com.jnet.identity_access.service;
 
+import com.jnet.identity_access.dto.request.UserPasswordResetRequestDTO;
 import com.jnet.identity_access.dto.request.UserRequestDTO;
 import com.jnet.identity_access.dto.request.UserUpdateRequestDTO;
 import com.jnet.identity_access.dto.response.UserResponseDTO;
@@ -17,6 +18,7 @@ public interface IUserService {
     List<UserResponseDTO> getUsersByLastName(String lastName);
     List<UserResponseDTO> getUsersByEmail(String email);
     UserResponseDTO updateUser(UUID id, UserUpdateRequestDTO request);
+    UserResponseDTO passwordReset(UUID id, UserPasswordResetRequestDTO request);
     void deleteUser(UUID id);
 
     // To server

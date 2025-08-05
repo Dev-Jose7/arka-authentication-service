@@ -32,6 +32,7 @@ public class JwtService {
 
     private static final Long REFRESH_TOKEN_EXPIRATION = 604800000L;
     private static final Long EMAIL_VERIFICATION_TOKEN_EXPIRATION = (long) (15 * 60 * 1000);
+    private static final Long PASSWORD_RESET_TOKEN_EXPIRATION = (long) (15 * 60 * 1000);
 
     private Algorithm getAlgorithm(){
         return Algorithm.HMAC256(this.key);
@@ -88,6 +89,20 @@ public class JwtService {
                 .withExpiresAt(now.plusMillis(EMAIL_VERIFICATION_TOKEN_EXPIRATION))
                 .withJWTId(UUID.randomUUID().toString())
                 .withClaim("type", TokenType.VERIFICATION_EMAIL.toString())
+                .sign(getAlgorithm());
+    }
+
+    public String createPasswordResetToken(String email){
+        Instant now = Instant.now();
+
+        return JWT.create()
+                .withIssuer(this.user)
+                .withSubject(email)
+                .withIssuedAt(now)
+                .withNotBefore(now)
+                .withExpiresAt(now.plusMillis(PASSWORD_RESET_TOKEN_EXPIRATION))
+                .withJWTId(UUID.randomUUID().toString())
+                .withClaim("type", TokenType.PASSWORD_RESET.toString())
                 .sign(getAlgorithm());
     }
 

@@ -1,5 +1,6 @@
 package com.jnet.identity_access.service.impl;
 
+import com.jnet.identity_access.dto.request.UserPasswordResetRequestDTO;
 import com.jnet.identity_access.dto.request.UserRequestDTO;
 import com.jnet.identity_access.dto.request.UserUpdateRequestDTO;
 import com.jnet.identity_access.dto.response.UserResponseDTO;
@@ -77,6 +78,15 @@ public class UserServiceImpl implements IUserService {
     }
 
     @Override
+    public UserResponseDTO passwordReset(UUID id, UserPasswordResetRequestDTO request) {
+        User user = getUserByIdOrException(id);
+        String passwordEncoded = validatePassword(request.getNewPassword(), user.getPassword());
+
+        user.setPassword(passwordEncoded);
+        return createResponse(userRepository.save(user));
+    }
+
+    @Override
     public void deleteUser(UUID id) {
         userRepository.delete(getUserByIdOrException(id));
     }
@@ -138,9 +148,9 @@ public class UserServiceImpl implements IUserService {
         if(exists) throw new ResourceAlreadyExistsException("Existing email.");
     }
 
-    public String validatePassword(String rawPassword, String encodePassword){
-        if(passwordEncoder.matches(rawPassword, encodePassword)){
-            throw new PasswordSameAsCurrentException();
+    public String validatePassword(String rawPassword, String passwordEncoded){
+        if(passwordEncoder.matches(rawPassword, passwordEncoded)){
+            throw new PasswordSameAsCurrentException("The new password must be different from the current password.");
         }
 
         return passwordEncoder.encode(rawPassword);

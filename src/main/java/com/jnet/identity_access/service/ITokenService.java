@@ -27,4 +27,5 @@ public interface ITokenService {
     void deleteToken(Token token);
     void deleteTokensByUserId(UUID userId);
     boolean existsTokenVerifyEmail(UUID userId);
+    boolean existsTokenPasswordReset(UUID id);
 }

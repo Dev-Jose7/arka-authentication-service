@@ -1,5 +1,6 @@
 package com.jnet.identity_access.controller;
 
+import com.jnet.identity_access.dto.request.UserPasswordResetRequestDTO;
 import com.jnet.identity_access.dto.request.UserRequestDTO;
 import com.jnet.identity_access.dto.request.UserUpdateRequestDTO;
 import com.jnet.identity_access.dto.response.UserResponseDTO;
@@ -15,7 +16,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 import java.util.List;
@@ -118,6 +118,22 @@ public class UserController {
             @PathVariable UUID id,
             @Valid @RequestBody UserUpdateRequestDTO request) {
         return ResponseEntity.ok(userService.updateUser(id, request));
+    }
+
+    @Operation(summary = "Reset user password", description = "Resets the password for a user with the given ID. This operation is typically performed after verifying the user's identity (e.g., via email/token).")
+    @SecurityRequirement(name = "")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Password reset successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid request data"),
+            @ApiResponse(responseCode = "404", description = "User not found or invalid reset token")
+    })
+    @PostMapping("/{id}/password-reset")
+    public ResponseEntity<UserResponseDTO> passwordReset(
+            @Parameter(description = "UUID of the user whose password is being reset", required = true)
+            @PathVariable UUID id,
+            @Parameter(description = "Contains reset token and new password", required = true)
+            @Valid @RequestBody UserPasswordResetRequestDTO request) {
+        return ResponseEntity.ok(userService.passwordReset(id, request));
     }
 
     @Operation(summary = "Delete user", description = "Deletes a user by the given ID.")

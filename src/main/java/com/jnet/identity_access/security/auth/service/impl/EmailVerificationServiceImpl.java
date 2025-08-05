@@ -43,7 +43,7 @@ public class EmailVerificationServiceImpl implements IEmailVerificationService {
     @Value("${CLIENT_VERIFY_EMAIL}")
     private String verificationUrl;
 
-    @Value("${CLIENT_VERIFY_PATH}")
+    @Value("${CLIENT_VERIFY_EMAIL_PATH}")
     private String verificationPath;
 
     @Async

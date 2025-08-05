@@ -113,6 +113,14 @@ public class TokenServiceImpl implements ITokenService {
                 LocalDateTime.now());
     }
 
+    public boolean existsTokenPasswordReset(UUID userId) {
+        return tokenRepository.existsByUserIdAndTypeAndUsedIsFalseAndExpiresAtAfter(
+                userId,
+                TokenType.PASSWORD_RESET,
+                LocalDateTime.now()
+        );
+    }
+
     // Auxiliary Methods
 
     private Token getTokenByIdOrException(UUID id) {
